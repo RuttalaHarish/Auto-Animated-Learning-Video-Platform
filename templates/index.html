@@ -1,0 +1,922 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Auto Animated Learning Video Platform</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #00D4FF;
+            --secondary: #B388FF;
+            --accent: #FFD700;
+            --bg-dark: #04041a;
+            --glass-bg: rgba(10, 20, 35, 0.7);
+            --glass-border: rgba(255, 255, 255, 0.08);
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body,
+        html {
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+            font-family: 'Outfit', sans-serif;
+            background-color: var(--bg-dark);
+            color: #f8fafc;
+            overflow-x: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            padding-top: 4vh;
+        }
+
+        /* --- Animated Background Orbs --- */
+        .ambient-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: -1;
+            overflow: hidden;
+            background: radial-gradient(circle at 50% 50%, #0a0a2a 0%, #000000 100%);
+        }
+
+        .ambient-bg::after {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: url("https://grains.staticlp.com/grain.png");
+            opacity: 0.03;
+            pointer-events: none;
+        }
+
+        .orb {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(80px);
+            opacity: 0.5;
+            animation: float 20s infinite ease-in-out alternate;
+        }
+
+        .orb-1 {
+            width: 400px;
+            height: 400px;
+            background: var(--primary);
+            top: -10%;
+            left: -10%;
+            animation-delay: 0s;
+        }
+
+        .orb-2 {
+            width: 500px;
+            height: 500px;
+            background: var(--secondary);
+            bottom: -20%;
+            right: -10%;
+            animation-duration: 25s;
+            animation-delay: -5s;
+        }
+
+        .orb-3 {
+            width: 300px;
+            height: 300px;
+            background: #FF007A;
+            top: 40%;
+            left: 50%;
+            animation-duration: 30s;
+            animation-delay: -10s;
+        }
+
+        .orb-4 {
+            width: 250px;
+            height: 250px;
+            background: var(--accent);
+            top: 10%;
+            right: 20%;
+            animation-duration: 22s;
+            animation-delay: -8s;
+            opacity: 0.3;
+        }
+
+        .orb-5 {
+            width: 350px;
+            height: 350px;
+            background: #00FFCC;
+            bottom: 30%;
+            left: 10%;
+            animation-duration: 28s;
+            animation-delay: -15s;
+            opacity: 0.2;
+        }
+
+        @keyframes float {
+            0% {
+                transform: translate(0, 0) scale(1);
+            }
+
+            50% {
+                transform: translate(100px, 50px) scale(1.2);
+            }
+
+            100% {
+                transform: translate(-50px, 100px) scale(0.9);
+            }
+        }
+
+        /* --- Container & Typography --- */
+        .container {
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            padding: 2rem;
+            border-radius: 24px;
+            width: 98%;
+            max-width: 1250px;
+            box-shadow: 0 30px 60px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+            transform: translateY(20px);
+            opacity: 0;
+            animation: slideUpFade 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+            position: relative;
+            z-index: 10;
+            transition: all 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        @keyframes slideUpFade {
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        h1 {
+            text-align: center;
+            margin-top: 0;
+            margin-bottom: 0.5rem;
+            font-size: 2.8rem;
+            font-weight: 800;
+            letter-spacing: -1px;
+            background: linear-gradient(135deg, var(--primary), #ffffff, var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            transition: all 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        p.subtitle {
+            text-align: center;
+            color: #94a3b8;
+            margin-bottom: 2.5rem;
+            font-size: 1.1rem;
+            font-weight: 300;
+            transition: all 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        /* --- Form Elements --- */
+        #videoForm {
+            display: flex;
+            gap: 1.5rem;
+            align-items: flex-end;
+            flex-wrap: wrap;
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group {
+            flex: 1;
+            min-width: 200px;
+            position: relative;
+        }
+
+        .form-group.duration {
+            flex: 0.5;
+            min-width: 100px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: #cbd5e1;
+            transition: color 0.3s ease;
+        }
+
+        .form-group:focus-within label {
+            color: var(--primary);
+            transform: translateY(-2px);
+        }
+
+        input,
+        .custom-select-trigger {
+            width: 100%;
+            padding: 1rem 1.2rem;
+            border-radius: 12px;
+            background: rgba(0, 0, 0, 0.4);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: #ffffff;
+            font-size: 1.05rem;
+            font-family: inherit;
+            box-sizing: border-box;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        /* --- Custom Subject Dropdown --- */
+        .subject-group {
+            position: relative;
+            z-index: 50;
+        }
+
+        .custom-select-wrapper {
+            position: relative;
+            user-select: none;
+            width: 100%;
+        }
+
+        .custom-select-trigger {
+            width: 100%;
+            padding: 1rem 1.2rem;
+            border-radius: 12px;
+            background: rgba(0, 0, 0, 0.5);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: #ffffff;
+            font-size: 1.05rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .custom-select-trigger::after {
+            content: '';
+            width: 1.2rem;
+            height: 1.2rem;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='%2300D4FF' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-size: contain;
+            transition: transform 0.4s ease;
+        }
+
+        .custom-select-wrapper.open .custom-select-trigger::after {
+            transform: rotate(180deg);
+        }
+
+        .custom-select-options {
+            position: absolute;
+            top: calc(100% + 8px);
+            left: 0;
+            right: 0;
+            background: rgba(13, 27, 42, 0.95);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--primary);
+            border-radius: 12px;
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.8), 0 0 20px rgba(0, 212, 255, 0.2);
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(-10px);
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            z-index: 100;
+            overflow: hidden;
+            max-height: 250px;
+            overflow-y: auto;
+        }
+
+        .custom-select-wrapper.open .custom-select-options {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0);
+        }
+
+        .custom-option {
+            padding: 0.8rem 1.2rem;
+            color: #cbd5e1;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .custom-option:last-child {
+            border-bottom: none;
+        }
+
+        .custom-option:hover {
+            background: rgba(0, 212, 255, 0.15);
+            color: var(--primary);
+            padding-left: 1.5rem;
+        }
+
+        .custom-option.selected {
+            background: rgba(0, 212, 255, 0.2);
+            color: #ffffff;
+            font-weight: 600;
+        }
+
+        input[type="number"]::-webkit-inner-spin-button,
+        input[type="number"]::-webkit-outer-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+
+        input[type="number"] {
+            -moz-appearance: textfield;
+            appearance: none;
+        }
+
+        input::placeholder {
+            color: #475569;
+        }
+
+        input:focus,
+        select:focus {
+            outline: none;
+            border-color: var(--primary);
+            background: rgba(0, 0, 0, 0.6);
+            box-shadow: 0 0 30px rgba(0, 212, 255, 0.3), inset 0 2px 4px rgba(0, 0, 0, 0.3);
+            transform: scale(1.02);
+        }
+
+        /* --- Fancy Button --- */
+        #generateBtn {
+            flex: inherit;
+            width: auto;
+            min-width: 200px;
+            padding: 1.1rem 2rem;
+            background: linear-gradient(135deg, #00C6FF 0%, #0072FF 100%);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 1.1rem;
+            font-weight: 700;
+            font-family: inherit;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s ease;
+            box-shadow: 0 10px 20px rgba(0, 114, 255, 0.3);
+            z-index: 1;
+            animation: pulseGlow 3s infinite;
+        }
+
+        @keyframes pulseGlow {
+            0% {
+                box-shadow: 0 10px 20px rgba(0, 114, 255, 0.3);
+            }
+
+            50% {
+                box-shadow: 0 10px 40px rgba(0, 212, 255, 0.6);
+            }
+
+            100% {
+                box-shadow: 0 10px 20px rgba(0, 114, 255, 0.3);
+            }
+        }
+
+        #generateBtn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, var(--secondary) 0%, #FF007A 100%);
+            opacity: 0;
+            transition: opacity 0.4s ease;
+            z-index: -1;
+        }
+
+        #generateBtn:hover:not(:disabled) {
+            transform: translateY(-5px) scale(1.05);
+            box-shadow: 0 20px 40px rgba(0, 212, 255, 0.5);
+        }
+
+        #generateBtn:hover:not(:disabled)::before {
+            opacity: 1;
+        }
+
+        #generateBtn:active:not(:disabled) {
+            transform: translateY(1px);
+        }
+
+        #generateBtn:disabled {
+            background: #334155;
+            color: #94a3b8;
+            box-shadow: none;
+            cursor: not-allowed;
+            overflow: hidden;
+        }
+
+        /* Loading shimmer effect inside button disabled state */
+        #generateBtn:disabled::after {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 50%;
+            height: 100%;
+            background: linear-gradient(to right, transparent, rgba(255, 255, 255, 0.1), transparent);
+            animation: shimmer 1.5s infinite;
+        }
+
+        @keyframes shimmer {
+            100% {
+                left: 200%;
+            }
+        }
+
+        /* --- Progress Tracking --- */
+        #progressContainer {
+            margin-top: 1.5rem;
+            display: none;
+            padding: 1.5rem;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 16px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .progress-frame {
+            height: 12px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            overflow: hidden;
+            margin-bottom: 1.5rem;
+            position: relative;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .progress-bar-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, var(--primary), var(--secondary), var(--primary));
+            background-size: 200% 100%;
+            border-radius: 20px;
+            transition: width 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+            box-shadow: 0 0 15px var(--primary);
+            animation: barStreak 2s linear infinite;
+        }
+
+        @keyframes barStreak {
+            0% {
+                background-position: 200% 0;
+            }
+
+            100% {
+                background-position: 0 0;
+            }
+        }
+
+        .progress-stats {
+            display: flex;
+            justify-content: center;
+            color: #94a3b8;
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+
+        #progressPhrase {
+            text-align: center;
+            color: var(--primary);
+            font-style: italic;
+            margin-bottom: 0.8rem;
+            font-size: 0.95rem;
+            text-shadow: 0 0 10px rgba(0, 212, 255, 0.3);
+            animation: phraseAppear 0.5s ease-out;
+        }
+
+        @keyframes phraseAppear {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* --- Output Section Cinematic --- */
+        .output-section {
+            margin: 2rem auto 0;
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            animation: cinematicReveal 1.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+            background: rgba(0, 0, 0, 0.8);
+            padding: 1.5rem;
+            border-radius: 24px;
+            border: 1px solid rgba(0, 212, 255, 0.3);
+            box-shadow: 0 0 80px rgba(0, 0, 0, 0.5);
+            width: 100%;
+            z-index: 100;
+        }
+
+        @keyframes cinematicReveal {
+            from {
+                opacity: 0;
+                transform: scale(0.8) translateY(50px);
+                filter: blur(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: scale(1) translateY(0);
+                filter: blur(0);
+            }
+        }
+
+        .output-section .render-info {
+            background: rgba(0, 212, 255, 0.1);
+            border: 1px solid rgba(0, 212, 255, 0.3);
+            padding: 1rem 2rem;
+            border-radius: 12px;
+            margin-bottom: 2rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 0 20px rgba(0, 212, 255, 0.1);
+        }
+
+        .render-info .subject-label {
+            color: var(--primary);
+            font-size: 1.2rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .render-info .topic-label {
+            color: #ffffff;
+            font-size: 1.1rem;
+            font-weight: 400;
+            opacity: 0.9;
+        }
+
+        .output-section label {
+            display: none;
+        }
+
+        @keyframes shimmerText {
+            from {
+                opacity: 0.8;
+                text-shadow: 0 0 10px rgba(0, 212, 255, 0.4);
+            }
+
+            to {
+                opacity: 1;
+                text-shadow: 0 0 30px rgba(0, 212, 255, 1);
+            }
+        }
+
+        video {
+            width: 100%;
+            border-radius: 12px;
+            outline: none;
+            box-shadow: 0 20px 80px rgba(0, 0, 0, 0.8);
+            background: #000;
+            aspect-ratio: 16 / 9;
+            display: block;
+        }
+
+        /* --- UI Transition Classes --- */
+
+        /* --- UI Transition Classes --- */
+        .shifting-up {
+            transform: translateY(-20px);
+            pointer-events: none;
+            transition: all 1s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        /* --- Header Mode --- */
+        .header-mode {
+            padding: 1.5rem !important;
+            margin-top: 2rem;
+            border-radius: 16px;
+            background: rgba(13, 27, 42, 0.4);
+        }
+
+        .header-mode h1 {
+            font-size: 1.8rem;
+            margin-bottom: 0.2rem;
+        }
+
+        .header-mode p.subtitle {
+            font-size: 0.9rem;
+            margin-bottom: 0;
+        }
+
+        .hidden-el {
+            display: none !important;
+        }
+
+        /* --- Video Container & Play Overlay --- */
+        .video-wrapper {
+            position: relative;
+            width: 100%;
+            border-radius: 16px;
+            overflow: hidden;
+            cursor: pointer;
+            background: #000;
+            box-shadow: 0 0 50px rgba(0, 212, 255, 0.2);
+        }
+
+        .play-overlay {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 80px;
+            height: 80px;
+            background: rgba(0, 212, 255, 0.2);
+            backdrop-filter: blur(10px);
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            z-index: 10;
+            opacity: 1;
+        }
+
+        .video-wrapper.playing .play-overlay {
+            opacity: 0;
+            transform: translate(-50%, -50%) scale(1.5);
+            pointer-events: none;
+        }
+
+        .video-wrapper:hover .play-overlay {
+            background: rgba(0, 212, 255, 0.4);
+            transform: translate(-50%, -50%) scale(1.1);
+        }
+
+        .play-overlay svg {
+            width: 32px;
+            height: 32px;
+            fill: #ffffff;
+            margin-left: 4px;
+            /* Offset for visual balance */
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Animated background -->
+    <div class="ambient-bg">
+        <div class="orb orb-1"></div>
+        <div class="orb orb-2"></div>
+        <div class="orb orb-3"></div>
+        <div class="orb orb-4"></div>
+        <div class="orb orb-5"></div>
+    </div>
+
+    <div class="container">
+        <h1>Auto Animated Learning Video Platform</h1>
+        <p class="subtitle">Transforming education with AI-powered cinematic visuals.</p>
+
+        <form id="videoForm">
+            <div class="form-group subject-group">
+                <label for="subject">Academic Subject</label>
+                <div class="custom-select-wrapper" id="subjectWrapper">
+                    <div class="custom-select-trigger"><span id="subjectText">Select Subject</span></div>
+                    <div class="custom-select-options">
+                        {% for sub in subjects %}
+                        <div class="custom-option" data-value="{{ sub }}">{{ sub }}</div>
+                        {% endfor %}
+                    </div>
+                </div>
+                <input type="hidden" id="subject" name="subject" required>
+            </div>
+            <div class="form-group topic">
+                <label for="topic">Specific Topic</label>
+                <input type="text" id="topic" placeholder="e.g. Black Holes" required autocomplete="off">
+            </div>
+            <div class="form-group duration">
+                <label for="duration">Mins</label>
+                <input type="number" id="duration" placeholder="2" required min="1">
+            </div>
+            <button type="submit" id="generateBtn">
+                <span>✨ Generate</span>
+            </button>
+        </form>
+
+        <div id="progressContainer">
+            <div id="progressPhrase">Preparing the cinematic engine...</div>
+            <div class="progress-frame">
+                <div class="progress-bar-fill" id="progressBar"></div>
+            </div>
+            <div class="progress-stats">
+                <span id="percentText">0% Complete</span>
+            </div>
+        </div>
+
+        <div id="output" class="output-section">
+            <div class="render-info" id="renderInfo">
+                <span class="subject-label" id="renderedSubject"></span>
+                <span class="topic-label" id="renderedTopic"></span>
+            </div>
+            <div class="video-wrapper" id="videoWrapper">
+                <video id="resultVideo" controls playsinline></video>
+                <div class="play-overlay" id="playOverlay">
+                    <svg viewBox="0 0 24 24">
+                        <path d="M8 5v14l11-7z" />
+                    </svg>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- Custom Dropdown Logic ---
+        const subjectWrapper = document.getElementById('subjectWrapper');
+        const subjectDisplay = document.getElementById('subjectText');
+        const subjectHiddenInput = document.getElementById('subject');
+
+        subjectWrapper.addEventListener('click', (e) => {
+            subjectWrapper.classList.toggle('open');
+            e.stopPropagation();
+        });
+
+        document.querySelectorAll('.custom-option').forEach(option => {
+            option.addEventListener('click', (e) => {
+                const val = option.getAttribute('data-value');
+                subjectDisplay.innerText = val;
+                subjectHiddenInput.value = val;
+
+                document.querySelectorAll('.custom-option').forEach(opt => opt.classList.remove('selected'));
+                option.classList.add('selected');
+
+                subjectWrapper.classList.remove('open');
+                e.stopPropagation();
+            });
+        });
+
+        document.addEventListener('click', () => {
+            subjectWrapper.classList.remove('open');
+        });
+        const phrases = [
+            "Analyzing subject parameters...",
+            "Curating cinematic narrative...",
+            "Synchronizing educational metadata...",
+            "Generating master script...",
+            "Drafting visual storyboard...",
+            "Directing scene transitions...",
+            "Rendering high-fidelity graphics...",
+            "Applying cinematic filters...",
+            "Synthesizing narration track...",
+            "Finalizing production render...",
+            "Optimizing for premiere playback...",
+            "Masterpiece almost complete..."
+        ];
+
+        let progressInterval;
+        let currentProgress = 0;
+
+        function updateProgress() {
+            if (currentProgress < 95) {
+                const increment = currentProgress < 40 ? 4 : (currentProgress < 70 ? 2 : 0.5);
+                currentProgress += increment;
+
+                const progressBar = document.getElementById('progressBar');
+                const percentText = document.getElementById('percentText');
+                const progressPhrase = document.getElementById('progressPhrase');
+
+                progressBar.style.width = currentProgress + '%';
+                percentText.innerText = Math.floor(currentProgress) + '% Complete';
+
+                const phraseIndex = Math.floor((currentProgress / 100) * phrases.length);
+                const newPhrase = phrases[Math.min(phraseIndex, phrases.length - 1)];
+                if (progressPhrase.innerText !== newPhrase) {
+                    progressPhrase.style.animation = 'none';
+                    progressPhrase.offsetHeight; // trigger reflow
+                    progressPhrase.style.animation = null;
+                    progressPhrase.innerText = newPhrase;
+                }
+            }
+        }
+
+        document.getElementById('videoForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const subject = document.getElementById('subject').value;
+            const topic = document.getElementById('topic').value;
+            const duration = document.getElementById('duration').value;
+
+            const generateBtn = document.getElementById('generateBtn');
+            const outputDiv = document.getElementById('output');
+            const progressContainer = document.getElementById('progressContainer');
+            const resultVideo = document.getElementById('resultVideo');
+
+            const container = document.querySelector('.container');
+            const form = document.getElementById('videoForm');
+
+            // Cinematic UI Transition: Shift Up
+            container.classList.add('shifting-up');
+
+            currentProgress = 0;
+            progressContainer.style.display = 'block';
+
+            progressInterval = setInterval(updateProgress, 1200);
+            try {
+                const response = await fetch('/generate-video', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ subject, topic, duration })
+                });
+
+                if (!response.ok) {
+                    const errorText = await response.text();
+                    let errorData;
+                    try { errorData = JSON.parse(errorText); } catch (e) { errorData = { error: "Production Server Error", details: errorText }; }
+                    throw new Error(errorData.error || errorData.details || "Unknown Error");
+                }
+
+                const data = await response.json();
+
+                clearInterval(progressInterval);
+
+                document.getElementById('progressBar').style.width = '100%';
+                document.getElementById('percentText').innerText = '100% Complete';
+                document.getElementById('progressPhrase').innerText = '✨ Premiere Ready!';
+
+                setTimeout(() => {
+                    // UI Transition: Move Title to Header, Hide Form & Progress
+                    container.classList.remove('shifting-up');
+                    container.classList.add('header-mode');
+
+                    form.classList.add('hidden-el');
+                    progressContainer.classList.add('hidden-el');
+
+                    const cacheBuster = '?t=' + new Date().getTime();
+                    resultVideo.src = data.video_url + cacheBuster;
+
+                    setTimeout(() => {
+                        document.getElementById('renderedSubject').innerText = subject;
+                        document.getElementById('renderedTopic').innerText = topic;
+                        setButtonSuccess();
+
+                        outputDiv.style.display = 'flex';
+                        document.body.style.display = 'flex'; // Ensure flex centering
+                        document.body.style.padding = '2rem 0';
+                        window.scrollTo({ top: 0, behavior: 'smooth' });
+                    }, 500);
+                }, 800);
+
+            } catch (error) {
+                clearInterval(progressInterval);
+                container.classList.remove('shifting-up');
+                progressContainer.style.display = 'none';
+                alert('Cinematic Engine Error: ' + error.message);
+            } finally {
+                generateBtn.disabled = false;
+                // The success state is handled inside the try block for better timing
+            }
+        });
+
+        // Utility to update button to success state
+        function setButtonSuccess() {
+            const btn = document.getElementById('generateBtn');
+            btn.innerHTML = `<span>Generated ✅</span>`;
+            btn.style.background = 'linear-gradient(135deg, #00C853 0%, #64DD17 100%)';
+            btn.style.boxShadow = '0 0 30px rgba(0, 200, 83, 0.5)';
+            btn.disabled = true; // Prevent re-triggering immediately
+        }
+
+        const videoWrapper = document.getElementById('videoWrapper');
+        const resultVideo = document.getElementById('resultVideo');
+
+        // Core Play/Pause Sync
+        resultVideo.addEventListener('play', () => videoWrapper.classList.add('playing'));
+        resultVideo.addEventListener('pause', () => videoWrapper.classList.remove('playing'));
+        resultVideo.addEventListener('ended', () => videoWrapper.classList.remove('playing'));
+
+        videoWrapper.addEventListener('click', (e) => {
+            // Check if the click is on the browser's native controls area (approx bottom 50px)
+            const rect = resultVideo.getBoundingClientRect();
+            const isOverControls = (e.clientY - rect.top) > (rect.height - 50);
+
+            if (isOverControls) return;
+
+            if (resultVideo.paused) {
+                resultVideo.play().catch(err => console.warn("Video playback was prevented or failed:", err));
+
+            } else {
+                resultVideo.pause();
+            }
+        });
+    </script>
+</body>
+
+</html>

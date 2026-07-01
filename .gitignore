@@ -1,0 +1,43 @@
+# ==========================
+# Python
+# ==========================
+__pycache__/
+*.py[cod]
+*.pyo
+
+# ==========================
+# Virtual Environments
+# ==========================
+venv/
+.venv/
+env/
+
+# ==========================
+# Environment Variables
+# ==========================
+.env
+
+# ==========================
+# VS Code
+# ==========================
+.vscode/
+
+# ==========================
+# Generated Media
+# ==========================
+media/
+audio_scenes/
+
+# Generated Output Files
+*.mp4
+*.wav
+
+# ==========================
+# Operating System
+# ==========================
+Thumbs.db
+.DS_Store
+
+audio_list.txt
+local_files.txt
+tracked_files.txt
